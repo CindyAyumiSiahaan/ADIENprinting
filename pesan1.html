@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Pemesanan — ADIENprinting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0D1B2A;
+    --ink-mid: #3A4F63;
+    --ink-light: #8299AE;
+    --paper: #F7F8FA;
+    --white: #ffffff;
+    --orange: #F5620F;
+    --orange-dark: #D4500C;
+    --orange-soft: #FEF0E8;
+    --blue: #1A3A5C;
+    --blue-mid: #2B5F94;
+    --blue-soft: #EBF2FA;
+    --green: #2a7d4f;
+    --green-soft: #EAF4EE;
+    --border: #E2E8EF;
+    --red: #C0392B;
+    --red-soft: #FDECEA;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 16px;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800;
+    color: var(--blue); text-decoration: none;
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--orange); }
+  .nav-back {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 14px; font-weight: 500; color: var(--ink-mid);
+    text-decoration: none; transition: color 0.15s;
+  }
+  .nav-back:hover { color: var(--blue); }
+  .nav-back svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* BANNER */
+  .confirm-banner {
+    background: var(--blue);
+    padding: 14px 5%;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .confirm-banner-text { display: flex; align-items: center; gap: 10px; }
+  .confirm-banner-text svg { width: 18px; height: 18px; stroke: #7FB3D8; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .confirm-banner-text p { font-size: 14px; color: rgba(255,255,255,0.85); }
+  .confirm-banner-text p strong { color: #fff; }
+  .banner-contacts { display: flex; gap: 10px; }
+  .banner-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.15); color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 8px; padding: 7px 14px;
+    font-size: 13px; font-weight: 600; text-decoration: none;
+    transition: background 0.15s;
+  }
+  .banner-btn:hover { background: rgba(255,255,255,0.25); }
+  .banner-btn svg { width: 15px; height: 15px; fill: currentColor; }
+
+  /* LAYOUT */
+  .page-wrap {
+    max-width: 720px; margin: 0 auto;
+    padding: 40px 4% 80px;
+  }
+  .page-header { margin-bottom: 32px; }
+  .page-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 800;
+    letter-spacing: -0.8px; color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .page-header p { font-size: 15px; color: var(--ink-mid); }
+
+  /* STEPPER */
+  .stepper {
+    display: flex; align-items: center; margin-bottom: 28px;
+  }
+  .step-item { display: flex; align-items: center; gap: 8px; }
+  .step-circle {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    color: var(--ink-light); background: var(--white);
+    flex-shrink: 0; transition: all 0.2s;
+  }
+  .step-circle.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .step-circle.done { background: var(--green); border-color: var(--green); color: #fff; }
+  .step-circle.done::after { content: '✓'; font-size: 14px; }
+  .step-circle.done span { display: none; }
+  .step-label { font-size: 13px; font-weight: 500; color: var(--ink-light); white-space: nowrap; }
+  .step-label.active { color: var(--blue); }
+  .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 10px; min-width: 24px; }
+  .step-line.done { background: var(--green); }
+
+  /* CARDS */
+  .form-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+    margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 22px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-head-icon {
+    width: 38px; height: 38px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .card-head-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-blue { background: var(--blue-soft); color: var(--blue); }
+  .icon-orange { background: var(--orange-soft); color: var(--orange); }
+  .icon-green { background: var(--green-soft); color: var(--green); }
+  .card-head h2 { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .card-head p { font-size: 13px; color: var(--ink-mid); }
+
+  /* FORM FIELDS */
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block; font-size: 13px; font-weight: 500;
+    color: var(--ink-mid); margin-bottom: 7px;
+  }
+  .field label .req { color: var(--orange); }
+  .field label .hint { font-weight: 400; color: var(--ink-light); font-size: 12px; margin-left: 4px; }
+
+  input[type=text], input[type=number], input[type=tel], input[type=email], input[type=date], select, textarea {
+    width: 100%; padding: 10px 14px;
+    font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--white); color: var(--ink);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--blue-mid);
+    box-shadow: 0 0 0 3px rgba(26,58,92,0.1);
+  }
+  input.err-field, select.err-field, textarea.err-field { border-color: var(--red); }
+  .field-err { font-size: 12px; color: var(--red); margin-top: 5px; display: none; }
+  .field-err.show { display: block; }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238299AE' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .row-unit { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+
+  /* PRODUCT PICKER */
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .prod-pick {
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 14px 10px; text-align: center; cursor: pointer;
+    transition: all 0.15s; background: var(--white);
+  }
+  .prod-pick:hover { border-color: var(--blue-mid); }
+  .prod-pick.selected { border-color: var(--blue); background: var(--blue-soft); }
+  .prod-pick svg { width: 24px; height: 24px; stroke: var(--ink-mid); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 0 auto 8px; transition: stroke 0.15s; }
+  .prod-pick.selected svg { stroke: var(--blue); }
+  .prod-pick span { font-size: 12px; font-weight: 500; color: var(--ink); }
+
+  /* PREVIEW */
+  .size-preview {
+    background: var(--paper); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 20px;
+    display: flex; align-items: center; gap: 20px;
+    margin-bottom: 18px;
+  }
+  .preview-shape-wrap {
+    flex: 0; display: flex; align-items: center; justify-content: center;
+    min-width: 80px; min-height: 52px;
+  }
+  .preview-shape {
+    background: var(--blue-soft); border: 2px solid var(--blue);
+    border-radius: 4px; display: flex; align-items: center; justify-content: center;
+    transition: width 0.3s, height 0.3s;
+  }
+  .preview-shape span { font-size: 10px; font-weight: 600; color: var(--blue); white-space: nowrap; }
+  .preview-info { font-size: 13px; color: var(--ink-mid); line-height: 1.8; }
+  .preview-info strong { color: var(--ink); font-weight: 600; }
+
+  /* FINISH PICKER */
+  .finish-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .finish-pick {
+    border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 7px 14px; cursor: pointer;
+    font-size: 13px; font-weight: 500; color: var(--ink-mid);
+    background: var(--white); transition: all 0.15s; user-select: none;
+  }
+  .finish-pick:hover { border-color: var(--blue-mid); color: var(--blue); }
+  .finish-pick.selected { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+
+  /* UPLOAD */
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: 10px;
+    padding: 28px 16px; text-align: center; cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .upload-zone:hover { border-color: var(--blue-mid); }
+  .upload-zone svg { width: 32px; height: 32px; stroke: var(--ink-light); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin: 0 auto 8px; display: block; }
+  .upload-zone p { font-size: 14px; font-weight: 500; color: var(--ink-mid); }
+  .upload-zone small { font-size: 12px; color: var(--ink-light); }
+  .file-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--blue-soft); color: var(--blue);
+    border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 500;
+    margin-top: 10px;
+  }
+  .file-chip svg { width: 15px; height: 15px; stroke: var(--blue); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* PRIORITY CARDS */
+  .priority-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .priority-pick {
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 14px 12px; cursor: pointer; text-align: center;
+    transition: all 0.15s; background: var(--white);
+  }
+  .priority-pick:hover { border-color: var(--blue-mid); }
+  .priority-pick.selected { border-color: var(--blue); background: var(--blue-soft); }
+  .priority-pick .p-label { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .priority-pick .p-desc { font-size: 11px; color: var(--ink-light); line-height: 1.4; }
+  .priority-pick.selected .p-label { color: var(--blue); }
+
+  /* INFO BOX */
+  .info-box {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--orange-soft); border: 1px solid #F5C0A0;
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 13px; color: #7A3510;
+    margin-top: 16px;
+  }
+  .info-box svg { width: 16px; height: 16px; stroke: var(--orange); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; margin-top: 1px; }
+  .info-box.green { background: var(--green-soft); border-color: #A3D4B8; color: #1D5C38; }
+  .info-box.green svg { stroke: var(--green); }
+
+  /* SUMMARY */
+  .summary-table { width: 100%; border-collapse: collapse; }
+  .summary-table tr { border-bottom: 1px solid var(--border); }
+  .summary-table tr:last-child { border-bottom: none; }
+  .summary-table td { padding: 10px 4px; font-size: 14px; }
+  .summary-table td:first-child { color: var(--ink-mid); width: 40%; }
+  .summary-table td:last-child { color: var(--ink); font-weight: 500; text-align: right; }
+  .summary-total { display: flex; justify-content: space-between; align-items: center; padding: 14px 4px 0; border-top: 2px solid var(--border); margin-top: 4px; }
+  .summary-total .lbl { font-size: 15px; font-weight: 600; color: var(--ink); }
+  .summary-total .val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--blue); }
+
+  /* BUTTONS */
+  .btn-row { display: flex; gap: 10px; margin-top: 24px; }
+  .btn-back {
+    padding: 12px 20px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--white);
+    color: var(--ink-mid); font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-back:hover { border-color: var(--ink-mid); color: var(--ink); }
+  .btn-back svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-next {
+    flex: 1; padding: 12px 24px; border-radius: 10px;
+    border: none; background: var(--blue); color: #fff;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-next:hover { background: #12294A; transform: translateY(-1px); }
+  .btn-next svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-submit {
+    flex: 1; padding: 12px 24px; border-radius: 10px;
+    border: none; background: var(--orange); color: #fff;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.15s;
+  }
+  .btn-submit:hover { background: var(--orange-dark); }
+  .btn-submit svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* SUCCESS */
+  .success-wrap {
+    text-align: center; padding: 48px 24px;
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 20px;
+  }
+  .success-circle {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--green-soft); display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .success-circle svg { width: 36px; height: 36px; stroke: var(--green); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .success-wrap h2 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 10px; }
+  .success-wrap p { font-size: 15px; color: var(--ink-mid); max-width: 400px; margin: 0 auto 24px; line-height: 1.7; }
+  .order-pill {
+    display: inline-block; background: var(--paper); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 28px; margin-bottom: 28px;
+  }
+  .order-pill small { font-size: 12px; color: var(--ink-light); display: block; margin-bottom: 2px; }
+  .order-pill strong { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--blue); letter-spacing: 1px; }
+  .success-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn-wa-confirm {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #25D366; color: #fff;
+    padding: 12px 24px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; text-decoration: none;
+    transition: background 0.15s;
+  }
+  .btn-wa-confirm:hover { background: #1fb558; }
+  .btn-wa-confirm svg { width: 18px; height: 18px; fill: #fff; }
+  .btn-new {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--blue-soft); color: var(--blue);
+    padding: 12px 24px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    border: none; font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-new:hover { background: #d5e6f5; }
+
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+
+  @media (max-width: 600px) {
+    .row2, .priority-grid { grid-template-columns: 1fr; }
+    .confirm-banner { flex-direction: column; align-items: flex-start; }
+    .product-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+    .page-wrap { padding: 24px 4% 60px; }
+    .form-card { padding: 20px 16px; }
+    .stepper .step-label { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">ADIEN<span>printing</span></a>
+  <a href="index.html" class="nav-back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    Kembali ke beranda
+  </a>
+</nav>
+
+<!-- KONFIRMASI BANNER -->
+<div class="confirm-banner">
+  <div class="confirm-banner-text">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <p><strong>Sudah konsultasi dengan kami?</strong> Pastikan harga & detail sudah dikonfirmasi sebelum mengisi form ini.</p>
+  </div>
+  <div class="banner-contacts">
+    <a href="https://wa.me/6208000000000" target="_blank" class="banner-btn">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      WhatsApp
+    </a>
+    <a href="https://instagram.com/ADIENprinting" target="_blank" class="banner-btn">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      Instagram
+    </a>
+  </div>
+</div>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <h1>Form pemesanan</h1>
+    <p>Isi detail pesanamu di bawah — tim kami akan memproses setelah diterima.</p>
+  </div>
+
+  <!-- STEPPER -->
+  <div class="stepper" id="stepper">
+    <div class="step-item">
+      <div class="step-circle active" id="sc1"><span>1</span></div>
+      <div class="step-label active" id="sl1">Produk & Ukuran</div>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc2"><span>2</span></div>
+      <div class="step-label" id="sl2">Desain & Detail</div>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc3"><span>3</span></div>
+      <div class="step-label" id="sl3">Data & Kirim</div>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="page-section active" id="page1">
+    <div class="form-card">
+      <div class="card-head">
+        <div class="card-head-icon icon-blue">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h6"/></svg>
+        </div>
+        <div><h2>Pilih jenis produk</h2><p>Klik salah satu di bawah</p></div>
+      </div>
+      <div class="product-grid" id="prodGrid">
+        <div class="prod-pick selected" data-prod="Spanduk / Banner" onclick="pickProd(this)">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16v2H4zM4 6v14"/><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+          <span>Spanduk / Banner</span>
+        </div>
+        <div class="prod-pick" data-prod="Baliho" onclick="pickProd(this)">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span>Baliho</span>
+        </div>
+        <div class="prod-pick" data-prod="Stiker" onclick="pickProd(this)">
+          <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
+          <span>Stiker</span>
+        </div>
+        <div class="prod-pick" data-prod="Backdrop" onclick="pickProd(this)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18"/></svg>
+          <span>Backdrop</span>
+        </div>
+        <div class="prod-pick" data-prod="Roll Up Banner" onclick="pickProd(this)">
+          <svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="20" rx="1"/><path d="M8 6H4v16h4M16 6h4v16h-4"/></svg>
+          <span>Roll Up Banner</span>
+        </div>
+        <div class="prod-pick" data-prod="MMT / Flexi" onclick="pickProd(this)">
+          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/></svg>
+          <span>MMT / Flexi</span>
+        </div>
+        <div class="prod-pick" data-prod="Kartu Nama" onclick="pickProd(this)">
+          <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h3M7 11h5"/></svg>
+          <span>Kartu Nama</span>
+        </div>
+        <div class="prod-pick" data-prod="Poster / Flyer" onclick="pickProd(this)">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>Poster / Flyer</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="card-head">
+        <div class="card-head-icon icon-blue">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <div><h2>Ukuran & jumlah</h2><p>Preview otomatis terupdate</p></div>
+      </div>
+
+      <div class="size-preview">
+        <div class="preview-shape-wrap">
+          <div class="preview-shape" id="prevShape" style="width:80px;height:32px;">
+            <span id="prevLabel">3×1 m</span>
+          </div>
+        </div>
+        <div class="preview-info">
+          <strong id="prevProd">Spanduk / Banner</strong><br>
+          Lebar <strong id="pW">3 m</strong> · Tinggi <strong id="pH">1 m</strong><br>
+          Luas: <strong id="pArea">3.00 m²</strong>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Lebar <span class="req">*</span></label>
+          <div class="row-unit">
+            <input type="number" id="fWidth" min="0.01" step="0.01" value="3" placeholder="angka" oninput="updatePreview()">
+            <select id="fWidthU" onchange="updatePreview()">
+              <option value="m">meter</option>
+              <option value="cm">cm</option>
+            </select>
+          </div>
+          <div class="field-err" id="eWidth">Masukkan lebar yang valid</div>
+        </div>
+        <div class="field">
+          <label>Tinggi / Panjang <span class="req">*</span></label>
+          <div class="row-unit">
+            <input type="number" id="fHeight" min="0.01" step="0.01" value="1" placeholder="angka" oninput="updatePreview()">
+            <select id="fHeightU" onchange="updatePreview()">
+              <option value="m">meter</option>
+              <option value="cm">cm</option>
+            </select>
+          </div>
+          <div class="field-err" id="eHeight">Masukkan tinggi yang valid</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Jumlah cetak <span class="req">*</span></label>
+        <input type="number" id="fQty" min="1" step="1" value="1" placeholder="pcs / lembar">
+        <div class="field-err" id="eQty">Jumlah minimal 1</div>
+      </div>
+
+      <div class="field">
+        <label>Bahan / media <span class="hint">(opsional)</span></label>
+        <select id="fMaterial">
+          <option value="">— Pilih bahan —</option>
+          <option>Flexi Korea 260gsm</option>
+          <option>Flexi China 220gsm</option>
+          <option>MMT Glossy</option>
+          <option>Vinyl Stiker</option>
+          <option>Canvas</option>
+          <option>Albatros / Satin</option>
+          <option>Kertas Art Paper</option>
+          <option>Lainnya (tulis di catatan)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-next" onclick="go(2)">
+        Lanjut ke Desain & Detail
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="page-section" id="page2">
+    <div class="form-card">
+      <div class="card-head">
+        <div class="card-head-icon icon-orange">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </div>
+        <div><h2>File desain</h2><p>Upload file atau minta dibuatkan</p></div>
+      </div>
+
+      <div class="field">
+        <div class="upload-zone" onclick="document.getElementById('fFile').click()">
+          <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+          <p>Klik untuk upload file desain</p>
+          <small>Format: AI, CDR, PDF, PSD, PNG · Resolusi min. 150 dpi · Maks. 50 MB</small>
+          <div id="fFileChip"></div>
+        </div>
+        <input type="file" id="fFile" style="display:none" accept=".ai,.cdr,.pdf,.psd,.png,.jpg,.jpeg,.zip" onchange="handleFile(this)">
+      </div>
+
+      <div class="field">
+        <label>Perlu jasa desain?</label>
+        <div class="finish-grid">
+          <div class="finish-pick selected" id="des_no" onclick="pickDesain(false)">Tidak, sudah punya desain</div>
+          <div class="finish-pick" id="des_yes" onclick="pickDesain(true)">Ya, tolong dibuatkan</div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Jika memilih jasa desain, tim kami akan menghubungimu via WhatsApp untuk diskusi konsep terlebih dahulu.
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="card-head">
+        <div class="card-head-icon icon-orange">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div><h2>Spesifikasi & deadline</h2></div>
+      </div>
+
+      <div class="field">
+        <label>Finishing</label>
+        <div class="finish-grid" id="finGrid">
+          <div class="finish-pick selected" onclick="pickFinish(this)">Tanpa Finishing</div>
+          <div class="finish-pick" onclick="pickFinish(this)">Laminasi Doff</div>
+          <div class="finish-pick" onclick="pickFinish(this)">Laminasi Glossy</div>
+          <div class="finish-pick" onclick="pickFinish(this)">Eyelet / Mata Ayam</div>
+          <div class="finish-pick" onclick="pickFinish(this)">Cutting Stiker</div>
+          <div class="finish-pick" onclick="pickFinish(this)">Lainnya</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Tanggal dibutuhkan <span class="req">*</span></label>
+        <input type="date" id="fDate">
+        <div class="field-err" id="eDate">Pilih tanggal yang dibutuhkan</div>
+      </div>
+
+      <div class="field">
+        <label>Prioritas pengerjaan</label>
+        <div class="priority-grid">
+          <div class="priority-pick selected" onclick="pickPrio(this, 'Normal')">
+            <div class="p-label">Normal</div>
+            <div class="p-desc">2–3 hari kerja</div>
+          </div>
+          <div class="priority-pick" onclick="pickPrio(this, 'Express')">
+            <div class="p-label">Express</div>
+            <div class="p-desc">1 hari kerja + biaya extra</div>
+          </div>
+          <div class="priority-pick" onclick="pickPrio(this, 'Kilat')">
+            <div class="p-label">Kilat</div>
+            <div class="p-desc">Hari ini (sebelum jam 12)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Catatan / instruksi khusus <span class="hint">(opsional)</span></label>
+        <textarea id="fNotes" placeholder="Contoh: warna harus sesuai referensi, teks rata kanan, dll."></textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-back" onclick="go(1)">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Kembali
+      </button>
+      <button class="btn-next" onclick="go(3)">
+        Lanjut ke Data Pemesan
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="page-section" id="page3">
+    <div class="form-card">
+      <div class="card-head">
+        <div class="card-head-icon icon-green">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div><h2>Data pemesan</h2></div>
+      </div>
+
+      <div class="field">
+        <label>Nama lengkap <span class="req">*</span></label>
+        <input type="text" id="fName" placeholder="Nama sesuai identitas">
+        <div class="field-err" id="eName">Nama tidak boleh kosong</div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>No. WhatsApp <span class="req">*</span></label>
+          <input type="tel" id="fWa" placeholder="08xx-xxxx-xxxx">
+          <div class="field-err" id="eWa">Masukkan nomor yang valid</div>
+        </div>
+        <div class="field">
+          <label>Email <span class="hint">(opsional)</span></label>
+          <input type="email" id="fEmail" placeholder="email@contoh.com">
+        </div>
+      </div>
+      <div class="field">
+        <label>Alamat pengiriman <span class="req">*</span></label>
+        <textarea id="fAddr" placeholder="Isi alamat lengkap untuk pengiriman, atau tulis 'Ambil sendiri di toko'"></textarea>
+        <div class="field-err" id="eAddr">Alamat tidak boleh kosong</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="card-head">
+        <div class="card-head-icon icon-green">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div><h2>Ringkasan pesanan</h2><p>Cek kembali sebelum mengirim</p></div>
+      </div>
+      <div id="summaryArea"></div>
+      <div class="info-box green" style="margin-top:16px;">
+        <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Harga final dikonfirmasi oleh admin via WhatsApp dalam 1×24 jam setelah pesanan diterima.
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-back" onclick="go(2)">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Kembali
+      </button>
+      <button class="btn-submit" onclick="submit()">
+        Kirim Pesanan
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="page-section" id="pageOK">
+    <div class="success-wrap">
+      <div class="success-circle">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2>Pesanan terkirim!</h2>
+      <p>Terima kasih sudah memesan di ADIENprinting. Tim kami akan segera menghubungimu via WhatsApp untuk konfirmasi.</p>
+      <div class="order-pill">
+        <small>Nomor pesanan</small>
+        <strong id="orderId"></strong>
+      </div>
+      <p id="fonnteNote" style="display:none; font-size:13px; color:#7A3510; background:#FEF0E8; border:1px solid #F5C0A0; border-radius:10px; padding:10px 16px; max-width:380px; margin:0 auto 16px; line-height:1.6;">
+        Notifikasi otomatis gagal terkirim. Tolong konfirmasi pesananmu via WhatsApp agar admin bisa segera memproses.
+      </p>
+      <div class="success-actions">
+        <a id="waConfirmBtn" href="#" target="_blank" class="btn-wa-confirm">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Konfirmasi via WhatsApp
+        </a>
+        <button class="btn-new" onclick="resetForm()">Buat pesanan baru</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WA_NUMBER = '6282172783997';   
+const FONNTE_TOKEN = '4ohTTzKdvLn4uPbqzUziaDrJPCALwTGS3BLY5DJ'; 
+const ADMIN_NUMBER = '6282169029078'; 
+let st = {
+  step: 1, product: 'Spanduk / Banner',
+  finishing: 'Tanpa Finishing', prio: 'Normal',
+  needDesain: false, fileName: ''
+};
+
+function pickProd(el) {
+  document.querySelectorAll('.prod-pick').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  st.product = el.dataset.prod;
+  updatePreview();
+}
+function pickFinish(el) {
+  document.querySelectorAll('#finGrid .finish-pick').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  st.finishing = el.textContent;
+}
+function pickPrio(el, val) {
+  document.querySelectorAll('.priority-pick').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  st.prio = val;
+}
+function pickDesain(yes) {
+  document.getElementById('des_no').classList.toggle('selected', !yes);
+  document.getElementById('des_yes').classList.toggle('selected', yes);
+  st.needDesain = yes;
+}
+function handleFile(inp) {
+  if (inp.files && inp.files[0]) {
+    st.fileName = inp.files[0].name;
+    document.getElementById('fFileChip').innerHTML =
+      '<div class="file-chip" style="margin-top:12px;"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 12 18 15 15"/></svg>' + st.fileName + '</div>';
+  }
+}
+
+function updatePreview() {
+  const w = parseFloat(document.getElementById('fWidth').value) || 0;
+  const h = parseFloat(document.getElementById('fHeight').value) || 0;
+  const wu = document.getElementById('fWidthU').value;
+  const hu = document.getElementById('fHeightU').value;
+  const wm = wu === 'cm' ? w / 100 : w;
+  const hm = hu === 'cm' ? h / 100 : h;
+  const MAX_W = 96, MAX_H = 56;
+  let pw, ph;
+  if (wm > 0 && hm > 0) {
+    const r = wm / hm;
+    if (r > MAX_W / MAX_H) { pw = MAX_W; ph = Math.round(MAX_W / r); }
+    else { ph = MAX_H; pw = Math.round(MAX_H * r); }
+    pw = Math.max(pw, 28); ph = Math.max(ph, 20);
+  } else { pw = 72; ph = 30; }
+  const s = document.getElementById('prevShape');
+  s.style.width = pw + 'px'; s.style.height = ph + 'px';
+  const wStr = wu === 'cm' ? w + ' cm' : w + ' m';
+  const hStr = hu === 'cm' ? h + ' cm' : h + ' m';
+  document.getElementById('prevLabel').textContent = wStr + '×' + hStr;
+  document.getElementById('prevProd').textContent = st.product;
+  document.getElementById('pW').textContent = wStr;
+  document.getElementById('pH').textContent = hStr;
+  document.getElementById('pArea').textContent = (wm * hm).toFixed(2) + ' m²';
+}
+
+function validate(step) {
+  let ok = true;
+  function check(id, errId, cond) {
+    const el = document.getElementById(id);
+    const err = document.getElementById(errId);
+    if (!cond) { el.classList.add('err-field'); err.classList.add('show'); ok = false; }
+    else { el.classList.remove('err-field'); err.classList.remove('show'); }
+  }
+  if (step === 1) {
+    const w = parseFloat(document.getElementById('fWidth').value);
+    const h = parseFloat(document.getElementById('fHeight').value);
+    const q = parseInt(document.getElementById('fQty').value);
+    check('fWidth', 'eWidth', w > 0);
+    check('fHeight', 'eHeight', h > 0);
+    check('fQty', 'eQty', q >= 1);
+  }
+  if (step === 2) {
+    const d = document.getElementById('fDate').value;
+    check('fDate', 'eDate', !!d);
+  }
+  if (step === 3) {
+    const nm = document.getElementById('fName').value.trim();
+    const wa = document.getElementById('fWa').value.trim();
+    const addr = document.getElementById('fAddr').value.trim();
+    check('fName', 'eName', nm.length > 0);
+    check('fWa', 'eWa', wa.length >= 8);
+    check('fAddr', 'eAddr', addr.length > 0);
+  }
+  return ok;
+}
+
+function buildSummary() {
+  const w = document.getElementById('fWidth').value;
+  const wu = document.getElementById('fWidthU').value;
+  const h = document.getElementById('fHeight').value;
+  const hu = document.getElementById('fHeightU').value;
+  const q = document.getElementById('fQty').value;
+  const mat = document.getElementById('fMaterial').value || '—';
+  const date = document.getElementById('fDate').value;
+  const rows = [
+    ['Produk', st.product],
+    ['Ukuran', `${w} ${wu} × ${h} ${hu}`],
+    ['Jumlah', `${q} pcs`],
+    ['Bahan', mat],
+    ['Finishing', st.finishing],
+    ['Jasa desain', st.needDesain ? 'Ya' : 'Tidak'],
+    ['Prioritas', st.prio],
+    ['Tanggal dibutuhkan', date || '—'],
+    ['File desain', st.fileName || '—'],
+  ];
+  let html = '<table class="summary-table">';
+  rows.forEach(r => { html += `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`; });
+  html += '</table><div class="summary-total"><span class="lbl">Estimasi harga</span><span class="val">Dikonfirmasi admin</span></div>';
+  document.getElementById('summaryArea').innerHTML = html;
+}
+
+function go(n) {
+  if (n > st.step && !validate(st.step)) return;
+  if (n === 3) buildSummary();
+  st.step = n;
+  document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+  document.getElementById('page' + n).classList.add('active');
+  updateStepper(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateStepper(active) {
+  for (let i = 1; i <= 3; i++) {
+    const sc = document.getElementById('sc' + i);
+    const sl = document.getElementById('sl' + i);
+    if (i < active) { sc.className = 'step-circle done'; sc.innerHTML = ''; }
+    else if (i === active) { sc.className = 'step-circle active'; sc.innerHTML = `<span>${i}</span>`; }
+    else { sc.className = 'step-circle'; sc.innerHTML = `<span>${i}</span>`; }
+    sl.className = 'step-label' + (i === active ? ' active' : '');
+    if (i < 3) document.getElementById('line' + i).className = 'step-line' + (i < active ? ' done' : '');
+  }
+}
+
+async function submit() {
+  if (!validate(3)) return;
+
+  // Ambil semua data form
+  const nm    = document.getElementById('fName').value.trim();
+  const wa    = document.getElementById('fWa').value.trim();
+  const email = document.getElementById('fEmail').value.trim();
+  const addr  = document.getElementById('fAddr').value.trim();
+  const w     = document.getElementById('fWidth').value;
+  const wu    = document.getElementById('fWidthU').value;
+  const h     = document.getElementById('fHeight').value;
+  const hu    = document.getElementById('fHeightU').value;
+  const q     = document.getElementById('fQty').value;
+  const mat   = document.getElementById('fMaterial').value || '—';
+  const date  = document.getElementById('fDate').value;
+  const notes = document.getElementById('fNotes').value.trim() || '—';
+  const ordId = 'ORD-' + Date.now().toString(36).toUpperCase().slice(-7);
+
+  // Tampilkan loading di tombol submit
+  const btnSubmit = document.querySelector('.btn-submit');
+  btnSubmit.disabled = true;
+  btnSubmit.innerHTML = `<span style="opacity:.7">Mengirim pesanan...</span>`;
+
+  // Pesan WA untuk ADMIN (dikirim otomatis via Fonnte)
+  const adminMsg =
+    `🔔 *PESANAN BARU MASUK*\n` +
+    `━━━━━━━━━━━━━━━━━━\n` +
+    `No. Pesanan : *${ordId}*\n` +
+    `Nama        : ${nm}\n` +
+    `WhatsApp    : ${wa}\n` +
+    `Email       : ${email || '—'}\n` +
+    `Alamat      : ${addr}\n` +
+    `━━━━━━━━━━━━━━━━━━\n` +
+    `Produk      : ${st.product}\n` +
+    `Ukuran      : ${w} ${wu} × ${h} ${hu}\n` +
+    `Jumlah      : ${q} pcs\n` +
+    `Bahan       : ${mat}\n` +
+    `Finishing   : ${st.finishing}\n` +
+    `Jasa desain : ${st.needDesain ? 'Ya' : 'Tidak'}\n` +
+    `Prioritas   : ${st.prio}\n` +
+    `Tgl butuh   : ${date || '—'}\n` +
+    `File desain : ${st.fileName || '—'}\n` +
+    `Catatan     : ${notes}\n` +
+    `━━━━━━━━━━━━━━━━━━\n` +
+    `Segera hubungi customer untuk konfirmasi harga.`;
+
+  // Kirim WA ke admin via Fonnte
+  let fonnteOk = false;
+  try {
+    const res = await fetch('https://api.fonnte.com/send', {
+      method: 'POST',
+      headers: {
+        'Authorization': FONNTE_TOKEN,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        target: ADMIN_NUMBER,
+        message: adminMsg,
+        countryCode: '62'
+      })
+    });
+    const data = await res.json();
+    fonnteOk = data.status === true;
+  } catch (e) {
+    console.warn('Fonnte error:', e);
+  }
+
+  // Pesan WA untuk CUSTOMER (tombol konfirmasi)
+  const custMsg = encodeURIComponent(
+    `Halo ADIENprinting! Saya sudah mengisi form pesanan.\n\n` +
+    `No. Pesanan: *${ordId}*\n` +
+    `Nama: ${nm}\n` +
+    `Produk: ${st.product}\n` +
+    `Ukuran: ${w} ${wu} × ${h} ${hu}\n` +
+    `Jumlah: ${q} pcs\n` +
+    `Prioritas: ${st.prio}\n\n` +
+    `Mohon dikonfirmasi harga dan detail. Terima kasih!`
+  );
+
+  // Selesai — tampilkan halaman sukses
+  document.getElementById('orderId').textContent = ordId;
+  document.getElementById('waConfirmBtn').href = `https://wa.me/${WA_NUMBER}?text=${custMsg}`;
+
+  // Jika Fonnte gagal kirim, beri tahu customer untuk konfirmasi manual lewat WA
+  if (!fonnteOk) {
+    document.getElementById('waConfirmBtn').style.display = 'inline-flex';
+    document.getElementById('fonnteNote').style.display = 'block';
+  }
+
+  document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+  document.getElementById('pageOK').classList.add('active');
+  document.getElementById('stepper').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetForm() {
+  document.getElementById('stepper').style.display = 'flex';
+  document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+  document.getElementById('page1').classList.add('active');
+  ['fWidth','fHeight','fQty','fName','fWa','fEmail','fAddr','fNotes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = id === 'fWidth' ? 3 : id === 'fHeight' ? 1 : id === 'fQty' ? 1 : ''; el.classList.remove('err-field'); }
+  });
+  document.getElementById('fMaterial').value = '';
+  document.getElementById('fFileChip').innerHTML = '';
+  document.getElementById('fDate').value = '';
+  pickProd(document.querySelector('.prod-pick'));
+  pickFinish(document.querySelector('#finGrid .finish-pick'));
+  pickPrio(document.querySelector('.priority-pick'), 'Normal');
+  pickDesain(false);
+  st = { step: 1, product: 'Spanduk / Banner', finishing: 'Tanpa Finishing', prio: 'Normal', needDesain: false, fileName: '' };
+  updateStepper(1);
+  updatePreview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+updatePreview();
+</script>
+</body>
+</html>
